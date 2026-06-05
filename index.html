@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AERO-TACTICAL INTEGRATION | Unmanned Systems Portfolio</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 3D Canvas Background -->
+    <canvas class="webgl"></canvas>
+    
+    <!-- Background Image Overlay -->
+    <div class="bg-image-overlay"></div>
+
+    <!-- Scanning Line Overlay (CRT effect) -->
+    <div class="scanlines"></div>
+    <div class="screen-glare"></div>
+
+    <!-- TACTICAL HUD SHELL -->
+    <div class="hud-container">
+        <!-- TOP NAVIGATION & STATUS BAR -->
+        <header class="hud-header">
+            <div class="header-left">
+                <span class="hud-tag blinking">● LIVE</span>
+                <span class="hud-title">TACTICAL COMMAND HUB [v4.0.2]</span>
+            </div>
+            <div class="header-center">
+                <div class="reticle-logo">
+                    <svg viewBox="0 0 100 100" class="hud-svg-logo">
+                        <circle cx="50" cy="50" r="40" stroke="var(--hud-cyan)" stroke-width="1.5" fill="none" stroke-dasharray="8 4"/>
+                        <circle cx="50" cy="50" r="10" stroke="var(--hud-cyan)" stroke-width="1" fill="none"/>
+                        <path d="M 50 0 L 50 35 M 50 65 L 50 100 M 0 50 L 35 50 M 65 50 L 100 50" stroke="var(--hud-cyan)" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <span class="sys-class">SYSTEM CLASS: STRATEGIC UAS NETWORK</span>
+            </div>
+            <div class="header-right">
+                <div class="system-time" id="hud-clock">00:00:00 UTC</div>
+                <div class="signal-indicator">
+                    <span class="signal-bar bar1"></span>
+                    <span class="signal-bar bar2"></span>
+                    <span class="signal-bar bar3"></span>
+                    <span class="signal-bar bar4"></span>
+                    <span class="signal-text">UPLINK STABLE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- LEFT TELEMETRY SIDEBAR -->
+        <aside class="hud-sidebar left-sidebar">
+            <div class="panel-box telemetry-box">
+                <div class="panel-header">
+                    <span class="panel-icon">▰</span>
+                    <span class="panel-title">FLIGHT TELEMETRY</span>
+                </div>
+                <div class="panel-content font-mono">
+                    <div class="telemetry-grid">
+                        <div class="tel-label">ALTITUDE</div>
+                        <div class="tel-val" id="tel-alt">18,540 FT</div>
+                        <div class="tel-label">AIRSPEED</div>
+                        <div class="tel-val" id="tel-speed">342 KTS</div>
+                        <div class="tel-label">PITCH/ROLL</div>
+                        <div class="tel-val" id="tel-pitch">+2.4° / -1.2°</div>
+                        <div class="tel-label">GPS COORD</div>
+                        <div class="tel-val" id="tel-gps">34.0522° N, 118.2437° W</div>
+                        <div class="tel-label">THRUST</div>
+                        <div class="tel-val" id="tel-thrust">82.4%</div>
+                        <div class="tel-label">FUEL CAPACITY</div>
+                        <div class="tel-val" id="tel-fuel">67.8%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-box system-logs-box">
+                <div class="panel-header">
+                    <span class="panel-icon">▰</span>
+                    <span class="panel-title">SYSTEM EVENT LOGS</span>
+                </div>
+                <div class="panel-content font-mono log-console" id="log-console">
+                    <!-- Typing logs will inject here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT TACTICAL DATA SIDEBAR -->
+        <aside class="hud-sidebar right-sidebar">
+            <div class="panel-box weapon-status-box">
+                <div class="panel-header">
+                    <span class="panel-icon">▰</span>
+                    <span class="panel-title">WEAPON SYSTEMS</span>
+                </div>
+                <div class="panel-content font-mono">
+                    <div class="weapon-list">
+                        <div class="weapon-item ready">
+                            <div class="weapon-name">AGM-114 HELLFIRE [x4]</div>
+                            <div class="weapon-status">READY</div>
+                        </div>
+                        <div class="weapon-item ready">
+                            <div class="weapon-name">GBU-12 PAVEWAY [x2]</div>
+                            <div class="weapon-status">READY</div>
+                        </div>
+                        <div class="weapon-item">
+                            <div class="weapon-name">GBU-38 JDAM [x2]</div>
+                            <div class="weapon-status warning">STOWED</div>
+                        </div>
+                    </div>
+                    <div class="target-acquisition">
+                        <div class="target-title">TARGET ACQUISITION: AUTO</div>
+                        <div class="target-box">
+                            <div class="target-scanline"></div>
+                            <span class="target-alert">NO ACTIVE LOCK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-box diagnostic-box">
+                <div class="panel-header">
+                    <span class="panel-icon">▰</span>
+                    <span class="panel-title">SWARM DIAGNOSTICS</span>
+                </div>
+                <div class="panel-content font-mono">
+                    <div class="diagnostic-grid">
+                        <div class="dia-row">
+                            <span>GRID CONNECTION</span>
+                            <span class="text-success">ONLINE</span>
+                        </div>
+                        <div class="dia-row">
+                            <span>SWARM SYNC RATE</span>
+                            <span>98.7%</span>
+                        </div>
+                        <div class="dia-row">
+                            <span>SATELLITE LATENCY</span>
+                            <span>42ms</span>
+                        </div>
+                        <div class="dia-row">
+                            <span>DECRYPT ENGINE</span>
+                            <span class="text-success">SECURED</span>
+                        </div>
+                    </div>
+                    <div class="neural-network-widget">
+                        <div class="nn-nodes">
+                            <div class="nn-node active"></div>
+                            <div class="nn-node active"></div>
+                            <div class="nn-node active"></div>
+                            <div class="nn-node warning"></div>
+                            <div class="nn-node active"></div>
+                            <div class="nn-node active"></div>
+                        </div>
+                        <div class="nn-label">COGNITIVE SWARM COHESION</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 3D INTERACTIVE CONTROLS (Floating Overlay) -->
+        <div class="three-controls" id="three-controls">
+            <div class="ctrl-header">UAV 3D VIEWPORT</div>
+            <div class="ctrl-buttons">
+                <button class="ctrl-btn active" id="btn-view-orbit">ORBIT CAM</button>
+                <button class="ctrl-btn" id="btn-view-wire">WIREFRAME</button>
+                <button class="ctrl-btn" id="btn-view-scan">RADAR GRID</button>
+                <button class="ctrl-btn" id="btn-view-explode">EXPLODE SPEC</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM HUD DOCK / NAVIGATION -->
+        <footer class="hud-footer">
+            <div class="footer-grid">
+                <div class="dock-cell dock-status">
+                    <span class="status-indicator online"></span>
+                    <span>HD 4K COMM-LINK</span>
+                </div>
+                <nav class="dock-nav">
+                    <button class="nav-item active" data-section="section-hero">01 // SYS START</button>
+                    <button class="nav-item" data-section="section-3d-model">02 // 3D ANALYSIS</button>
+                    <button class="nav-item" data-section="section-surveillance">03 // SURVEILLANCE</button>
+                    <button class="nav-item" data-section="section-combat">04 // COMBAT APPS</button>
+                    <button class="nav-item" data-section="section-ethics">05 // ETHICAL ISSUES</button>
+                </nav>
+                <div class="dock-cell dock-coord">
+                    <span>SYS CODE: DRONE-PORTFOLIO</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MAIN SCROLLABLE CONTENT (OVERLAY CARDS) -->
+    <main class="content-container">
+        <!-- 01 HERO SECTION -->
+        <section id="section-hero" class="content-section active">
+            <div class="section-card glass-panel">
+                <div class="card-accent border-top"></div>
+                <div class="card-tag">SECTION 01 // OVERVIEW</div>
+                <h1 class="card-title text-glow">TACTICAL UAS<br><span class="highlight">PORTFOLIO</span></h1>
+                <p class="card-text">
+                    Welcome to the next generation of aerospace reconnaissance and tactical execution. This 4K interactive terminal showcases state-of-the-art military drone platforms, remote intelligence, precision combat applications, and critical analysis of the autonomous warfare landscape.
+                </p>
+                <div class="card-action">
+                    <button class="action-btn" id="btn-explore">INITIATE 3D SYSTEM SCAN ➔</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 3D SYSTEM SPECS SECTION -->
+        <section id="section-3d-model" class="content-section">
+            <div class="section-card glass-panel">
+                <div class="card-accent border-top"></div>
+                <div class="card-tag">SECTION 02 // TECHNICAL DESIGN</div>
+                <h2 class="card-title">X-9 STEALTH HUNTER<br><span class="highlight">3D SCHEMATIC</span></h2>
+                <p class="card-text">
+                    Interact directly with the procedural 3D model of the X-9 Autonomous Combat UAV. Rotate, zoom, and inspect subsystem highlights. Click hotspots to retrieve deep engineering telemetry.
+                </p>
+                
+                <div class="spec-list font-mono">
+                    <div class="spec-item" data-hotspot="gimbal">
+                        <span class="spec-name">🖲 SENSOR GIMBAL</span>
+                        <span class="spec-desc">Multispectral FLIR & Laser Targeter</span>
+                    </div>
+                    <div class="spec-item" data-hotspot="weapons">
+                        <span class="spec-name">🚀 WEAPONS BAY</span>
+                        <span class="spec-desc">Internal hardpoints for high-precision munitions</span>
+                    </div>
+                    <div class="spec-item" data-hotspot="engine">
+                        <span class="spec-name">⚙ TURBOFAN ENGINE</span>
+                        <span class="spec-desc">Low-observability bypass engine with heat suppressor</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 SURVEILLANCE SECTION -->
+        <section id="section-surveillance" class="content-section">
+            <div class="section-card glass-panel">
+                <div class="card-accent border-top"></div>
+                <div class="card-tag">SECTION 03 // INTELLIGENCE</div>
+                <h2 class="card-title">PERSISTENT<br><span class="highlight">SURVEILLANCE</span></h2>
+                <p class="card-text">
+                    Drones provide uncompromised, long-endurance monitoring. Equipped with Synthetic Aperture Radar (SAR) and Electro-Optical/Infrared (EO/IR) gimbals, modern UAVs track multiple target vectors through cloud cover, smoke, and total darkness.
+                </p>
+                <div class="surveillance-widget font-mono">
+                    <div class="widget-row">
+                        <span>DETECTION ENGINE:</span>
+                        <span class="text-success">ACTIVE</span>
+                    </div>
+                    <div class="widget-row">
+                        <span>TRACKING NODES:</span>
+                        <span>1,240 / SEC</span>
+                    </div>
+                    <div class="widget-row">
+                        <span>AI TARGET RECOGNITION:</span>
+                        <span>99.2% CONFIDENCE</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" style="width: 84%"></div>
+                    </div>
+                    <div class="widget-footer">SWARM FEED BUFFERING...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 COMBAT APPLICATIONS SECTION -->
+        <section id="section-combat" class="content-section">
+            <div class="section-card glass-panel">
+                <div class="card-accent border-top"></div>
+                <div class="card-tag">SECTION 04 // ENGAGEMENT</div>
+                <h2 class="card-title">PRECISION STRIKE &<br><span class="highlight">SWARM WARFARE</span></h2>
+                <p class="card-text">
+                    From loitering munitions to network-coordinated swarms, unmanned combat platforms have redefined warfare. Drones execute complex kinetic strikes without risk to flight crews, utilizing satellite uplinks and tactical AI routing algorithms.
+                </p>
+                <div class="combat-grid font-mono">
+                    <div class="combat-card">
+                        <div class="c-title">LOITERING MUNITIONS</div>
+                        <div class="c-desc">Man-in-the-loop target recognition with explosive warheads.</div>
+                    </div>
+                    <div class="combat-card">
+                        <div class="c-title">SWARM NETWORK</div>
+                        <div class="c-desc">Decentralized flight algorithms reacting collectively to threats.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 ETHICAL ISSUES SECTION -->
+        <section id="section-ethics" class="content-section">
+            <div class="section-card glass-panel ethical-card">
+                <div class="card-accent border-top warning-accent"></div>
+                <div class="card-tag warning-text">SECTION 05 // SYSTEM CRITIQUE</div>
+                <h2 class="card-title warning-text">THE ETHICS OF<br><span>AUTONOMOUS WARFARE</span></h2>
+                <p class="card-text">
+                    As drones transition from remote-piloted aircraft to fully autonomous weapons, humanity faces unprecedented moral and legal dilemmas. Who is accountable when an algorithm commits a war crime?
+                </p>
+                
+                <!-- Interactive Ethical Dilemma Console -->
+                <div class="ethics-console font-mono">
+                    <div class="console-screen" id="ethics-screen">
+                        <div class="ethics-prompt">
+                            [ALERT] CHOOSE SCENARIO TO EVALUATE:
+                        </div>
+                        <div class="scenario-buttons">
+                            <button class="scenario-btn" data-scenario="1">01 // TARGET CONFIRMATION</button>
+                            <button class="scenario-btn" data-scenario="2">02 // COLLATERAL MINIMIZATION</button>
+                            <button class="scenario-btn" data-scenario="3">03 // SIGNAL JAM INTERFERENCE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3D Hotspot Overlays (will be placed dynamically over 3D model coordinates in JS) -->
+    <div class="hotspot" id="hotspot-gimbal">
+        <div class="hotspot-ring"></div>
+        <div class="hotspot-point"></div>
+        <div class="hotspot-label font-mono">FLIR CAMERA GIMBAL</div>
+    </div>
+    <div class="hotspot" id="hotspot-weapons">
+        <div class="hotspot-ring"></div>
+        <div class="hotspot-point"></div>
+        <div class="hotspot-label font-mono">HELLFIRE WEAPONS BAY</div>
+    </div>
+    <div class="hotspot" id="hotspot-engine">
+        <div class="hotspot-ring"></div>
+        <div class="hotspot-point"></div>
+        <div class="hotspot-label font-mono">LOW-OBSERVABLE TURBOFAN</div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
